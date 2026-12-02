@@ -1,3 +1,4 @@
+const fs = require('fs');
 exports.config = {
     //
     // ====================
@@ -21,7 +22,7 @@ exports.config = {
     // of the config file unless it's absolute.
     //
     specs: [
-        './test/specs/the-internet.e2e.js'
+        './features/**/*.feature'
     ],
     // Patterns to exclude.
     exclude: [
@@ -119,7 +120,8 @@ exports.config = {
     //
     // Make sure you have the wdio adapter package for the specific framework installed
     // before running any tests.
-    framework: 'mocha',
+    framework: 'cucumber',
+
     
     //
     // The number of times to retry the entire specfile when it fails as a whole
@@ -138,10 +140,10 @@ exports.config = {
 
     // Options to be passed to Mocha.
     // See the full list at http://mochajs.org/
-    mochaOpts: {
-        ui: 'bdd',
-        timeout: 60000
-    },
+    cucumberOpts: {
+  require: ['./features/step-definitions/*.js'],
+  timeout: 60000,
+},
 
     //
     // =====
@@ -237,10 +239,13 @@ exports.config = {
      * @param {boolean} result.passed    true if test has passed, otherwise false
      * @param {object}  result.retries   information about spec related retries, e.g. `{ attempts: 0, limit: 0 }`
      */
-   afterTest: async function(test, context, { error, passed }) {
-    if (!passed) {
-        await browser.saveScreenshot(`./errorShots/${test.title}.png`);
-    }
+   afterStep: async function (step, scenario, result) {
+  if (!result.passed) {
+    fs.mkdirSync('./errorShots', { recursive: true });
+    const name = scenario.name.replace(/\W+/g, '_');
+    const browserName = browser.capabilities.browserName;
+    await browser.saveScreenshot(`./errorShots/${browserName}_${name}_${Date.now()}.png`);
+  }
 },
 
 
