@@ -1,41 +1,20 @@
-const { $ } = require('@wdio/globals')
-const Page = require('./page');
+const { $, browser } = require('@wdio/globals');
 
-/**
- * sub page containing specific selectors and methods for a specific page
- */
-class LoginPage extends Page {
-    /**
-     * define selectors using getter methods
-     */
-    get inputUsername () {
-        return $('#username');
-    }
+class LoginPage {
+  get usernameInput() { return $('#username'); }
+  get passwordInput() { return $('#password'); }
+  get submitButton() { return $('button[type="submit"]'); }
+  get flashMessage() { return $('#flash'); }
 
-    get inputPassword () {
-        return $('#password');
-    }
+  async open() {
+    await browser.url('/login');
+  }
 
-    get btnSubmit () {
-        return $('button[type="submit"]');
-    }
-
-    /**
-     * a method to encapsule automation code to interact with the page
-     * e.g. to login using username and password
-     */
-    async login (username, password) {
-        await this.inputUsername.setValue(username);
-        await this.inputPassword.setValue(password);
-        await this.btnSubmit.click();
-    }
-
-    /**
-     * overwrite specific options to adapt it to page object
-     */
-    open () {
-        return super.open('login');
-    }
+  async login(username, password) {
+    await this.usernameInput.setValue(username);
+    await this.passwordInput.setValue(password);
+    await this.submitButton.click();
+  }
 }
 
 module.exports = new LoginPage();
